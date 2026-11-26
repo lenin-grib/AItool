@@ -2,3 +2,4 @@
 __pycache__/
 *.py[cod]
 router.log
+max_tier.txt
