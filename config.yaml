@@ -1,0 +1,37 @@
+model_list:
+  - model_name: top
+    litellm_params:
+      model: github_copilot/claude-sonnet-5.5    # use a model your Copilot plan includes
+      drop_params: true
+  - model_name: auto                   # the one model you pick in VS Code
+    litellm_params:
+      model: deepseek/deepseek-chat    # placeholder, tag_router.py rewrites it
+      api_key: os.environ/DEEPSEEK_API_KEY
+  - model_name: local
+    litellm_params:
+      model: openai/strata
+      api_base: http://127.0.0.1:8080/v1
+      api_key: none
+      timeout: 900
+  - model_name: mid
+    litellm_params:
+      model: deepseek/deepseek-chat    # verify the current name in DeepSeek docs
+      api_key: os.environ/DEEPSEEK_API_KEY
+  - model_name: strong
+    litellm_params:
+      model: anthropic/claude-sonnet-5-5   # budget mode: deepseek/deepseek-reasoner
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+litellm_settings:
+  callbacks: tag_router.proxy_handler_instance
+  drop_params: true
+
+router_settings:
+  num_retries: 1
+  fallbacks:
+    - local: ["mid"]
+    - strong: ["mid"]
+    - top: ["strong"]
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
