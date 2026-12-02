@@ -1,4 +1,4 @@
-"""Tag and keyword router for the LiteLLM proxy. Lives next to config.yaml."""
+﻿"""Tag and keyword router for the LiteLLM proxy. Lives next to config.yaml."""
 import json
 import os
 import pathlib
@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).parent
 TIERS = ["local", "mid", "strong", "top"]
 DEFAULT_TIER = "mid"
 LOCAL_SUPPORTS_TOOLS = True  # set True after the agent test passes (section 9)
-LOCAL_MAX_TOKENS = 20000      # longer prompts skip the local model
+LOCAL_MAX_TOKENS = 40000      # longer prompts skip the local model
 
 ALIASES = {"local": "local", "l": "local", "mid": "mid", "ds": "mid", "deepseek": "mid",
            "strong": "strong", "s": "strong", "sonnet": "strong", "top": "top", "opus": "top"}
@@ -50,6 +50,26 @@ def _cap():
     except OSError:
         return "top"
 
+STICKY_SECONDS = 600
+STICKY_FILE = ROOT / "sticky_tier.json"
+
+
+def _sticky_get():
+    try:
+        d = json.loads(STICKY_FILE.read_text())
+        if time.time() - d["t"] < STICKY_SECONDS and d["tier"] in TIERS:
+            return d["tier"]
+    except (OSError, ValueError, KeyError):
+        pass
+    return None
+
+
+def _sticky_set(tier):
+    try:
+        STICKY_FILE.write_text(json.dumps({"tier": tier, "t": time.time()}))
+    except OSError:
+        pass
+
 
 def decide(data):
     msgs = data.get("messages", [])
@@ -64,10 +84,14 @@ def decide(data):
         else:
             phase = PHASES[t]
     tier_lines = set(x.lower() for x in TIER_LINE.findall(text))
-
+    if explicit:
+        _sticky_set(explicit)
     tier, why = DEFAULT_TIER, "default"
     if explicit:
         tier, why = explicit, "tag"
+    elif not phase and _sticky_get():
+        tier, why = _sticky_get(), "sticky"
+        _sticky_set(tier)
     elif len(tier_lines) == 1:
         tier, why = tier_lines.pop(), "tier line"
     elif phase:
@@ -107,3 +131,4 @@ class TagRouter(CustomLogger):
 
 
 proxy_handler_instance = TagRouter()
+

@@ -3,6 +3,7 @@ $Root = "F:/Users/ilaza/Python/AItool"
 $Strata = "F:/Users/ilaza/Python/strata"   # EDIT: the folder where Strata is installed
 $Lite = "$Root/.venv/Scripts/litellm.exe"
 $env:PYTHONUTF8 = "1"
+Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue
 
 function Test-Port($p) { try { $c = New-Object Net.Sockets.TcpClient; $c.Connect("127.0.0.1", $p); $c.Close(); $true } catch { $false } }
 function Wait-Port($p, $sec) { $end = (Get-Date).AddSeconds($sec); while ((Get-Date) -lt $end) { if (Test-Port $p) { return $true }; Start-Sleep 3 }; $false }

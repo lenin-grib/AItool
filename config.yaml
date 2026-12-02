@@ -1,7 +1,7 @@
 model_list:
-  - model_name: top
+  - model_name: strong
     litellm_params:
-      model: github_copilot/claude-sonnet-5.5    # use a model your Copilot plan includes
+      model: github_copilot/gemini-3-8-flash    # use a model your Copilot plan includes
       drop_params: true
   - model_name: auto                   # the one model you pick in VS Code
     litellm_params:
@@ -17,7 +17,7 @@ model_list:
     litellm_params:
       model: deepseek/deepseek-chat    # verify the current name in DeepSeek docs
       api_key: os.environ/DEEPSEEK_API_KEY
-  - model_name: strong
+  - model_name: top
     litellm_params:
       model: anthropic/claude-sonnet-5-5   # budget mode: deepseek/deepseek-reasoner
       api_key: os.environ/ANTHROPIC_API_KEY
